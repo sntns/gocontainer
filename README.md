@@ -99,6 +99,7 @@ gocontainer build \
 - `--label <key=value>`: Add metadata labels (can be used multiple times)
 - `--from <image>`: Base image of the container, from a registry (`<registry>/<name>[:<tag>|@<digest>]`)
 - `--entrypoint <file>`: Entrypoint of the container, instead of the first binary
+- `--workdir <directory>`: Working directory of the container (default `/`, or the one of the base image with `--from`)
 - `--healthcheck <config>`: Add health check instruction
 - `--outdir <directory>`: Output directory for the OCI container (required)
 
@@ -122,6 +123,8 @@ gocontainer build \
   check. The container sets its labels, its health check and its entrypoint.
 - The entrypoint is the first binary, or `--entrypoint` (a file of the container, such as a script). The command of the
   base image is dropped: it would be the arguments of the new entrypoint.
+- The working directory is the one of the base image, as its other settings: `--workdir /` puts it back where the
+  container's own files are (a binary reading `./config.yaml` from a configuration file copied to `/`).
 - The registry credentials are those of the Docker configuration (`docker login`, credential helpers).
 
 ### Health Check Format

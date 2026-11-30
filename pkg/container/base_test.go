@@ -223,3 +223,29 @@ func TestBuildOnABaseImageIsReproducible(t *testing.T) {
 	}
 	require.Equal(t, digests[0], digests[1], "the same inputs give the same image")
 }
+
+func TestWorkingDirectoryOfTheContainer(t *testing.T) {
+	server := httptest.NewServer(registry.New())
+	defer server.Close()
+	base := baseImage(t, strings.TrimPrefix(server.URL, "http://"))
+	app := buildBinary(t, t.TempDir())
+
+	build := func(workdir string, withBase bool) string {
+		c, err := container.New()
+		require.NoError(t, err)
+		if withBase {
+			require.NoError(t, c.SetBase(base))
+		}
+		c.WorkingDir = workdir
+		require.NoError(t, c.AddBinary([]string{app + ":/app"}))
+		out := filepath.Join(t.TempDir(), "container")
+		require.NoError(t, c.Save(out))
+		file, err := savedImage(t, out).ConfigFile()
+		require.NoError(t, err)
+		return file.Config.WorkingDir
+	}
+	require.Equal(t, "/", build("", false), "/ by default")
+	require.Equal(t, "/usr/share/base", build("", true), "the one of the base image on a base")
+	require.Equal(t, "/", build("/", true), "set, it replaces the one of the base image")
+	require.Equal(t, "/srv", build("/srv", false))
+}

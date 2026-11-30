@@ -23,6 +23,7 @@ var buildCommand = func() *cobra.Command {
 		healthcheck string
 		from        string
 		entrypoint  string
+		workdir     string
 	)
 
 	command := &cobra.Command{
@@ -40,6 +41,7 @@ var buildCommand = func() *cobra.Command {
 				}
 			}
 			cont.Entrypoint = entrypoint
+			cont.WorkingDir = workdir
 
 			err = cont.SetLabels(labels...)
 			if err != nil {
@@ -82,6 +84,9 @@ var buildCommand = func() *cobra.Command {
 			"container's, for each platform of the binaries, and its configuration (environment, user, working directory) is kept")
 	command.Flags().StringVar(&entrypoint, "entrypoint", entrypoint,
 		"Entrypoint of the container, instead of the first binary (a file of the container)")
+	command.Flags().StringVar(&workdir, "workdir", workdir,
+		"Working directory of the container (default: /, or the one of the base image with --from). The files the binary reads "+
+			"from its working directory, as a configuration file copied to /, are found from /")
 	command.Flags().StringVar(&healthcheck, "healthcheck", healthcheck, "Add HEALTHCHECK instruction")
 
 	return command
