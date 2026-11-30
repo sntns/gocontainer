@@ -85,6 +85,8 @@ brews:
     repository:
       owner: sntns
       name: homebrew-tap
+      # The GITHUB_TOKEN of the workflow only writes to this repository.
+      token: "{{ .Env.HOMEBREW_TAP_TOKEN }}"
     homepage: https://github.com/sntns/gocontainer
     description: "Tool to generate Docker/OCI containers for Go applications"
     license: MIT
