@@ -18,6 +18,9 @@ type Container struct {
 	Healthcheck   *HealthcheckConfig
 	// Entrypoint replaces the binary as the entrypoint of the container, when it is not empty.
 	Entrypoint string
+	// WorkingDir is the working directory of the container, when it is not empty: "/" by default, and, on a base image,
+	// the one of the base image.
+	WorkingDir string
 
 	// base is the image the layers are added to: without it, the container holds only what is added.
 	base *base

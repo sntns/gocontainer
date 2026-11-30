@@ -78,6 +78,9 @@ func (c *Container) createConfig(
 	if below != nil {
 		below.applyTo(&config, c, len(diffIDs)-len(below.diffIDs))
 	}
+	if c.WorkingDir != "" {
+		config.Config.WorkingDir = c.WorkingDir
+	}
 
 	b, err := json.MarshalIndent(config, "", "    ")
 	if err != nil {
