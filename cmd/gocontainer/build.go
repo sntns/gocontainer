@@ -21,6 +21,8 @@ var buildCommand = func() *cobra.Command {
 		labels      []string
 		copies      []string
 		healthcheck string
+		from        string
+		entrypoint  string
 	)
 
 	command := &cobra.Command{
@@ -31,6 +33,13 @@ var buildCommand = func() *cobra.Command {
 			if err != nil {
 				return err
 			}
+
+			if from != "" {
+				if err = cont.SetBase(from); err != nil {
+					return err
+				}
+			}
+			cont.Entrypoint = entrypoint
 
 			err = cont.SetLabels(labels...)
 			if err != nil {
@@ -68,6 +77,11 @@ var buildCommand = func() *cobra.Command {
 	command.Flags().StringSliceVar(&copies, "copy", copies,
 		"Copy directory or file to container (format: <file|dir>[:<destination>]")
 	command.Flags().StringSliceVar(&labels, "label", labels, "Add LABEL instruction")
+	command.Flags().StringVar(&from, "from", from,
+		"Base image of the container, from a registry (format: <registry>/<name>[:<tag>|@<digest>]). Its layers go below the "+
+			"container's, for each platform of the binaries, and its configuration (environment, user, working directory) is kept")
+	command.Flags().StringVar(&entrypoint, "entrypoint", entrypoint,
+		"Entrypoint of the container, instead of the first binary (a file of the container)")
 	command.Flags().StringVar(&healthcheck, "healthcheck", healthcheck, "Add HEALTHCHECK instruction")
 
 	return command

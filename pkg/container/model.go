@@ -16,6 +16,11 @@ type Container struct {
 	Index         ocischemav1.Index
 	Labels        map[string]string
 	Healthcheck   *HealthcheckConfig
+	// Entrypoint replaces the binary as the entrypoint of the container, when it is not empty.
+	Entrypoint string
+
+	// base is the image the layers are added to: without it, the container holds only what is added.
+	base *base
 }
 
 type Layer struct {

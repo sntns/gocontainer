@@ -14,6 +14,7 @@ A tool to generate Docker/OCI containers for Go applications without requiring D
 - 🏥 Health check support
 - 🏷️ Custom labels and metadata
 - 📁 File and directory copying capabilities
+- 🧱 Build on a base image of a registry (`--from`), as the FROM of a Dockerfile
 - 🎯 No Docker daemon required
 
 ## Installation
@@ -96,8 +97,32 @@ gocontainer build \
 - `--binary <file>[:<name>]`: Binary to include in container (can be used multiple times)
 - `--copy <source>[:<destination>]`: Copy files or directories to container (can be used multiple times)  
 - `--label <key=value>`: Add metadata labels (can be used multiple times)
+- `--from <image>`: Base image of the container, from a registry (`<registry>/<name>[:<tag>|@<digest>]`)
+- `--entrypoint <file>`: Entrypoint of the container, instead of the first binary
 - `--healthcheck <config>`: Add health check instruction
 - `--outdir <directory>`: Output directory for the OCI container (required)
+
+### On a base image
+
+By default the container holds only what you add. With `--from`, its layers go on the ones of an image of a
+registry, as the `FROM` of a Dockerfile:
+
+```bash
+gocontainer build \
+  --from ghcr.io/grafana/grafana:13.2.5 \
+  --binary ./sync:/usr/local/bin/sync \
+  --copy ./entrypoint.sh:/entrypoint.sh \
+  --entrypoint /entrypoint.sh \
+  --outdir ./output
+```
+
+- The base image is read for the platform of each binary (`linux/amd64`, `linux/arm64`), and its layers are written in
+  the output with the container's. A binary whose platform the base image does not have is refused.
+- Its configuration is kept: environment, user, working directory, exposed ports, volumes, labels, history and health
+  check. The container sets its labels, its health check and its entrypoint.
+- The entrypoint is the first binary, or `--entrypoint` (a file of the container, such as a script). The command of the
+  base image is dropped: it would be the arguments of the new entrypoint.
+- The registry credentials are those of the Docker configuration (`docker login`, credential helpers).
 
 ### Health Check Format
 

@@ -25,10 +25,24 @@ func (c *Container) createImageFromBinary(
 		return digest.Digest(""), 0, err
 	}
 
+	// What is below the layers of the container: the layers of its base image, for this platform.
+	var below *baseLayers
+	if c.base != nil {
+		if below, err = c.addBaseLayers(pf); err != nil {
+			return digest.Digest(""), 0, err
+		}
+	}
+	var belowLayers []ocischemav1.Descriptor
+	var belowDiffIDs []digest.Digest
+	if below != nil {
+		belowLayers, belowDiffIDs = below.layers, below.diffIDs
+	}
+
 	config, err := c.createConfig(
 		target,
-		append(c.SharedDiffIDs, diffid),
+		slices.Concat(belowDiffIDs, c.SharedDiffIDs, []digest.Digest{diffid}),
 		pf,
+		below,
 	)
 	if err != nil {
 		return digest.Digest(""), 0, err
@@ -40,10 +54,7 @@ func (c *Container) createImageFromBinary(
 			SchemaVersion: 2,
 		},
 		Config: config,
-		Layers: append(
-			c.Shared,
-			rootfs,
-		),
+		Layers: slices.Concat(belowLayers, c.Shared, []ocischemav1.Descriptor{rootfs}),
 	}
 
 	b, err := json.MarshalIndent(m, "", "    ")

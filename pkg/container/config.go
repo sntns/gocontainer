@@ -38,17 +38,24 @@ type (
 		// ImageConfig defines the execution parameters which should be used as a base
 		// when running a container using an image.
 		Entrypoint []string `json:"Entrypoint,omitempty"`
+		Cmd        []string `json:"Cmd,omitempty"`
 		WorkingDir string   `json:"WorkingDir,omitempty"`
+		User       string   `json:"User,omitempty"`
+		Env        []string `json:"Env,omitempty"`
 
-		Healthcheck *HealthcheckConfig  `json:"Healthcheck,omitempty"`
-		Volumes     map[string]struct{} `json:"Volumes,omitempty"`
-		Labels      map[string]string   `json:"Labels,omitempty"`
+		Healthcheck  *HealthcheckConfig  `json:"Healthcheck,omitempty"`
+		Volumes      map[string]struct{} `json:"Volumes,omitempty"`
+		ExposedPorts map[string]struct{} `json:"ExposedPorts,omitempty"`
+		Labels       map[string]string   `json:"Labels,omitempty"`
 	}
 )
 
 func (c *Container) createConfig(
-	entrypoint string, diffIDs []digest.Digest, pf binary.Platform,
+	entrypoint string, diffIDs []digest.Digest, pf binary.Platform, below *baseLayers,
 ) (ocischemav1.Descriptor, error) {
+	if c.Entrypoint != "" {
+		entrypoint = c.Entrypoint
+	}
 	created := Epoch()
 	config := Image{
 		Architecture: string(pf.Architecture),
@@ -68,9 +75,13 @@ func (c *Container) createConfig(
 		},
 	}
 
+	if below != nil {
+		below.applyTo(&config, c, len(diffIDs)-len(below.diffIDs))
+	}
+
 	b, err := json.MarshalIndent(config, "", "    ")
 	if err != nil {
-		return ocischemav1.Descriptor{}, nil
+		return ocischemav1.Descriptor{}, err
 	}
 
 	dig, size, err := c.addBlob(b)
