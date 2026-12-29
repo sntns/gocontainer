@@ -207,3 +207,12 @@ This project is licensed under the MIT License - see the [LICENSE](LICENSE) file
 - [OCI Image Specification](https://github.com/opencontainers/image-spec)
 - [Go Containers](https://github.com/google/go-containerregistry)
 - [BuildKit](https://github.com/moby/buildkit)
+## Verifying artifacts with BloodVessel
+
+Tested example: verify gocontainer's generated OCI image with bloodvessel
+
+```sh
+bloodvessel verify layer.tar.gz sha256:<64-hex> <size>
+```
+
+See https://github.com/z99wE/BloodVessel (MIT, npm: bloodvessel).
